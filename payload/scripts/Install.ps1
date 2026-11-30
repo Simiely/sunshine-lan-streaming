@@ -405,7 +405,9 @@ if (Test-Path -LiteralPath $audioSwitcher) {
         'to_speaker.bat' = '-Action Restore'
     }
     foreach ($batName in $batSpec.Keys) {
-        $line = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{0}" {1} >nul 2>&1' -f $audioSwitcher, $batSpec[$batName]
+        # 不重定向输出：prep 命令由服务在隐藏会话里拉起，本来就没有窗口；
+        # 保留 stdout 是为了手动双击排查时能看到实际匹配到哪块设备。
+        $line = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{0}" {1}' -f $audioSwitcher, $batSpec[$batName]
         # 内容全是 ASCII，但仍用无 BOM UTF8：cmd 对 BOM 敏感，带 BOM 时
         # 第一行的 @echo off 会变成「?@echo off」，窗口里闪一行乱码。
         $body = @('@echo off', $line, 'exit /b 0') -join "`r`n"
