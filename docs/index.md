@@ -57,6 +57,7 @@ related: []
 - [redmibookpro15x 按需虚拟屏（2026-11-24）](reports/2026-11-24-redmibookpro15x-按需虚拟屏.md) — 改成连接才拉起：connect/disconnect 实测通过，会话触发待真机
 - [安装验证（2026-11-24）](reports/2026-11-24-安装验证.md) — L1 通过；一条判据被证伪，以及 `0.0.0.0` 绑定带出的暴露面
 - [安卓真机验证（2026-11-24）](reports/2026-11-24-安卓真机验证.md) — 真机跑通 HEVC/1440p/60fps，但链路是宿主热点而非局域网
+- [redmibookpro15x 音频修复（2026-12-01）](reports/2026-12-01-redmibookpro15x-音频.md) — 串流自动静音跑通，prep 确实落到交互会话；pnputil 建节点路径待复测
 
 ### 踩坑
 

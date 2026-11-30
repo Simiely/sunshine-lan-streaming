@@ -20,9 +20,14 @@
 - `Build-Package.ps1` 的解压自检清单补入 `scripts\Switch-AudioDevice.ps1` 与 `手动工具\恢复音频输出.cmd`；使用说明加音频段。
 - 包版本 `0.8.2` → `0.9.0`。
 
+### 真机验证
+
+- 2026-12-01 在 `redmibookpro15x` 实测：**串流开始笔记本自动静音、iPad 有声；结束会话恢复外放**。`global_prep_cmd` 由 `LocalSystem` 服务拉起却确实作用到了当前用户的音频策略，`K-04` 已从 `❓` 改为 `✅`。详见 [真机报告](docs/reports/2026-12-01-redmibookpro15x-音频.md)。
+
 ### 已知限制
 
-- `global_prep_cmd` 由 Sunshine 服务（`LocalSystem`）拉起，是否会落到交互会话、能否改到当前用户的音频策略，**尚未在完整串流会话里确认**。`K-04` 因此标 `❓`，不作为 `✅` 发布。若真机上 prep 不生效，退路写在文档页的「边界」里。
+- `Install.ps1` 的 5c 步走 `pnputil /add-driver /install`，本轮装驱动用的是右键 inf，**该路径尚未在干净机上复测**。5c 报"设备节点未出现"时按提示回落到右键安装。
+- 音频结论只在本机（Win11 26100 + Sunshine 2026.516 + 单用户会话）复现过；`virtual_sink` 是否在其他版本组合上正常，未做对照，换机器先按 `K-02`/`K-04` 判一遍再套方案。
 
 ## v0.8.2 — 2026-11-26
 
