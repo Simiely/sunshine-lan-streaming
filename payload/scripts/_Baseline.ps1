@@ -119,6 +119,22 @@ function Get-BaselineProfile {
     # 真机实证见 docs/reports/2026-11-24-安卓真机验证.md 中 sunshine.conf 的 locale = zh。
     $set['locale'] = 'zh'
 
+    # ---------- 音频（两套 profile 共用） ----------
+    # virtual_sink 决定「从哪块设备采集」，但它**不会**把系统默认输出切过去。
+    # Win11 26100 + 2026.516 实测：日志打印了 config: 'virtual_sink' = ...，
+    # GetDefaultAudioEndpoint 仍然返回物理扬声器，于是本机外放和串流同时出声。
+    # 所以静音只能靠 global_prep_cmd 在串流开始/结束时切默认设备，
+    # 详见 docs/音频双份输出.md。
+    #
+    # 两个 bat 由 Install.ps1 生成在 ProgramData 下（不放 payload 目录：
+    # 用户删掉解压出来的安装包后，prep 命令会找不到文件）。
+    # 这里的路径必须与 Install.ps1 的 $audioBin 保持一致。
+    $audioBin = Join-Path $env:ProgramData 'sunshine-lan-streaming\bin'
+    $toSteam  = ($audioBin + '\to_steam.bat').Replace('\', '\\')
+    $toLocal  = ($audioBin + '\to_speaker.bat').Replace('\', '\\')
+    $set['virtual_sink']    = 'Steam Streaming Speakers'
+    $set['global_prep_cmd'] = '[{"do":"' + $toSteam + '","undo":"' + $toLocal + '"}]'
+
     switch ($Name) {
         'physical' {
             # 不接管显示拓扑。dd_configuration_option 为 disabled 时，其余 dd_* 全部失效。

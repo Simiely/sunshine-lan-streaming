@@ -175,12 +175,45 @@ foreach ($name in @($manifest.components.PSObject.Properties.Name)) {
     $c = $manifest.components.$name
     Write-Host "[$name] $($c.version)" -ForegroundColor Cyan
 
-    if (-not $c.asset -or -not $c.url) {
-        Warn 'manifest 缺少 asset 或 url，跳过'
+    if (-not $c.asset) {
+        Warn 'manifest 缺少 asset，跳过'
         continue
     }
 
     $target = Join-Path $VendorDir $c.asset
+    $expectedSize = if ($c.size_bytes) { [long]$c.size_bytes } else { 0 }
+    if ($c.sha256) { $expectedSha = ([string]$c.sha256).ToLower() } else { $expectedSha = $null }
+
+    # 没有 url 的组件：资产随 git 分发，不联网。
+    # 目前只有 audio-vac（Valve 驱动）走这条路——社区镜像是会变的 archive 包，
+    # 哈希无法锁定，所以把重打包后的 zip 直接入库，构建期只校验在位。
+    if (-not $c.url) {
+        if (-not (Test-Path -LiteralPath $target)) {
+            Fail "$($c.asset) 缺失（该资产随 git 分发，构建期不下载）"
+            Info "  确认它没有被 .gitignore 排除，且已随仓库一起 clone 下来"
+            $failures += $name
+            continue
+        }
+        $len = (Get-Item -LiteralPath $target).Length
+        if ($expectedSize -and $len -ne $expectedSize) {
+            Fail "$($c.asset) 大小不符：实际 $len，期望 $expectedSize"
+            $failures += $name
+            continue
+        }
+        if ($expectedSha) {
+            $cur = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLower()
+            if ($cur -ne $expectedSha) {
+                Fail "$($c.asset) 哈希不符"
+                Info "  实际 $cur"
+                Info "  期望 $expectedSha"
+                $failures += $name
+                continue
+            }
+        }
+        Ok "$($c.asset) 随包入库，校验通过（$([math]::Round($len/1MB,2)) MB，不联网）"
+        if ($c.license) { $licenses[$c.license] = @() + $licenses[$c.license] + $name }
+        continue
+    }
     $expectedSha = if ($c.sha256) { ([string]$c.sha256).ToLower() } else { $null }
     $expectedSize = if ($c.size_bytes) { [long]$c.size_bytes } else { 0 }
 

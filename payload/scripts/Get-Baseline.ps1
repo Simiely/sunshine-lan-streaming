@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    只读体检：按 docs/配置清单.md 的 36 项采集当前值，输出状态表。
+    只读体检：按 docs/配置清单.md 的 40 项采集当前值，输出状态表。
 
 .DESCRIPTION
     M2 产物。不需要管理员权限，不修改任何东西。
@@ -310,6 +310,44 @@ Add-Row 'I-03' '客户端网络' '需手机确认' '❓' ''
 Add-Row 'J-01' '配置快照' '需人工' '❓' 'config 目录备份'
 Add-Row 'J-02' '显示快照' '需人工' '❓' '两份 cfg'
 Add-Row 'J-03' '恢复演练' '需人工' '❓' ''
+
+# ---------- K 音频 ----------
+# K-02 与 K-03 必须成对：只有 virtual_sink 是本机与客户端一起出声，
+# 只有 prep 命令是客户端没声音。两者都到齐才算过。
+$audioDev = Get-PnpDevice -Class MEDIA -ErrorAction SilentlyContinue |
+            Where-Object { $_.FriendlyName -match 'Steam Streaming Speakers' } |
+            Select-Object -First 1
+if ($audioDev -and $audioDev.Status -eq 'OK') {
+    Add-Row 'K-01' '虚拟声卡设备' "$($audioDev.FriendlyName) / $($audioDev.Status)" '✅' ''
+} elseif ($audioDev) {
+    Add-Row 'K-01' '虚拟声卡设备' "$($audioDev.FriendlyName) / $($audioDev.Status)" '⚠️' '设备在但状态异常，重装驱动'
+} else {
+    Add-Row 'K-01' '虚拟声卡设备' '未找到' '⚠️' '解压 vendor 驱动包，右键 inf 安装'
+}
+
+$vs = $ConfData['virtual_sink']
+if ($vs -eq 'Steam Streaming Speakers') {
+    Add-Row 'K-02' '采集口绑定' $vs '✅' ''
+} elseif ($vs) {
+    Add-Row 'K-02' '采集口绑定' $vs '⚠️' '应为 Steam Streaming Speakers'
+} else {
+    Add-Row 'K-02' '采集口绑定' '(未配置)' '⚠️' '跑 Restore-Baseline.ps1'
+}
+
+$prepCmd  = $ConfData['global_prep_cmd']
+$audioBin = Join-Path $env:ProgramData 'sunshine-lan-streaming\bin'
+$hasSteamBat = Test-Path -LiteralPath (Join-Path $audioBin 'to_steam.bat')
+$hasLocalBat = Test-Path -LiteralPath (Join-Path $audioBin 'to_speaker.bat')
+$hasSwitcher = Test-Path -LiteralPath (Join-Path $audioBin 'Switch-AudioDevice.ps1')
+if ($prepCmd -and $hasSteamBat -and $hasLocalBat -and $hasSwitcher) {
+    Add-Row 'K-03' '静音挂钩' 'prep 已配，bat 与脚本均在位' '✅' ''
+} elseif ($prepCmd) {
+    Add-Row 'K-03' '静音挂钩' "prep 已配但缺文件（steam=$hasSteamBat speaker=$hasLocalBat ps1=$hasSwitcher）" '⚠️' '重跑 Install.ps1'
+} else {
+    Add-Row 'K-03' '静音挂钩' '(未配置)' '⚠️' '重跑 Install.ps1'
+}
+
+Add-Row 'K-04' '默认输出切换' '需串流中实测' '❓' '串流中跑 Switch-AudioDevice.ps1 -Action List'
 
 # ---------- 输出 ----------
 $ok = @($rows | Where-Object { $_.Status -eq '✅' }).Count

@@ -190,6 +190,11 @@ Sunshine 局域网串流 · 离线安装包 v$version
     若机器缺 ViGEmBus（虚拟手柄驱动），会用 Sunshine 自带的安装器
     静默安装；装完弹窗显示 Web UI 地址与账号密码，可保存为 TXT。
 
+    音频默认行为：串流时本机自动静音，声音只走客户端；断开后自动
+    切回内置扬声器。目标机没装过 Steam 也没关系——虚拟声卡驱动随包
+    附带，安装脚本会装好并挂上 global_prep_cmd。
+    若某次断开后本机仍然没声音，双击  手动工具\恢复音频输出.cmd。
+
 二、启用虚拟显示器
     双击  手动工具\安装虚拟屏.cmd
     装完会把 Sunshine 切到虚拟屏捕获；单屏笔记本若 DXGI 暂时看不到
@@ -291,6 +296,7 @@ try {
         '手动工具\恢复基线.cmd',
         '手动工具\打开Sunshine面板.cmd',
         '手动工具\停止Sunshine面板.cmd',
+        '手动工具\恢复音频输出.cmd',
         'manifest\components.json',
         'scripts\OneClick.ps1',
         'scripts\Uninstall.ps1',
@@ -305,6 +311,7 @@ try {
         'scripts\Open-WebUI.ps1',
         'scripts\Open-Panel.vbs',
         'scripts\_Baseline.ps1',
+        'scripts\Switch-AudioDevice.ps1',
         'conf\vdd-resolutions.txt',
         'conf\devices\defaults.json',
         'covers\res-1920x1080.png'

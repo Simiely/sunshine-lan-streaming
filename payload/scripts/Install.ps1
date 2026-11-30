@@ -301,6 +301,124 @@ if ($vigemSvc -and $vigemReg) {
     }
 }
 
+# ---------- 5c. 虚拟声卡（音频出口） ----------
+# Sunshine 的 virtual_sink 只决定「从哪块设备采集」，不会把系统默认输出切过去。
+# Win11 26100 + 2026.516 实测：日志认了 virtual_sink 这个键，但默认设备仍是
+# 物理扬声器，于是回环采集和本机外放同时进行，两端都有声音。
+# 所以必须真装一块虚拟声卡，再由 global_prep_cmd 在串流前后切默认设备。
+# 详见 docs/音频双份输出.md。
+Step "虚拟声卡驱动"
+
+$AudioHwid  = 'ROOT\STEAMSTREAMINGSPEAKERS'
+$audioInstalledNow = $false
+$audioDev = Get-PnpDevice -ErrorAction SilentlyContinue |
+            Where-Object { $_.InstanceId -like "$AudioHwid*" } |
+            Select-Object -First 1
+
+if ($audioDev -and $audioDev.Status -eq 'OK') {
+    Ok "Steam Streaming Speakers 已安装（$($audioDev.Status)）"
+} elseif ($audioDev) {
+    Fail "Steam Streaming Speakers 设备存在但状态为 $($audioDev.Status)，需重装驱动"
+} else {
+    $audioAsset = $null
+    if ($manifest -and $manifest.components.'audio-vac') {
+        $audioAsset = [string]$manifest.components.'audio-vac'.asset
+    }
+    if (-not $audioAsset) { $audioAsset = 'SteamStreamingSpeakers-17.56.13.764.zip' }
+    $audioZip = Join-Path $Root "vendor\$audioAsset"
+
+    if (-not (Test-Path -LiteralPath $audioZip)) {
+        Warn "包内没有 $audioAsset，跳过虚拟声卡（串流时本机仍会出声）"
+        Info "补法：把驱动 zip 放到 $audioZip 后重跑本脚本"
+    } else {
+        $workDir = Join-Path $env:TEMP ('sunshine-audio-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+        New-Item -ItemType Directory -Path $workDir -Force | Out-Null
+        try {
+            Expand-Archive -LiteralPath $audioZip -DestinationPath $workDir -Force
+            $audioInf = Join-Path $workDir 'SteamStreamingSpeakers.inf'
+
+            if (-not (Test-Path -LiteralPath $audioInf)) {
+                Fail '驱动包内找不到 SteamStreamingSpeakers.inf'
+                Info "检查 $audioZip 是否完整"
+            } else {
+                # 该 inf 带 [DeviceInstall32] AddDevice=ROOT\SteamStreamingSpeakers\0000，
+                # pnputil 的 /install 会据此建出 ROOT 枚举设备节点。
+                # 这与 VDD 不同——VDD 没有 DeviceInstall32，只能 devcon install 指定
+                # Root\MttVDD，pnputil 对那种 inf 只入库不建节点。别把这个结论套过来。
+                Info 'pnputil /add-driver ... /install'
+                $prevEap = $ErrorActionPreference
+                $ErrorActionPreference = 'Continue'   # pnputil 会往 stderr 写东西，Stop 下会被打断
+                try {
+                    $pnputilOut = & pnputil /add-driver $audioInf /install 2>&1
+                    $pnputilRc  = $LASTEXITCODE
+                } finally {
+                    $ErrorActionPreference = $prevEap
+                }
+                $pnputilOut | ForEach-Object { Info ($_.ToString().Trim()) }
+
+                if ($pnputilRc -ne 0) { Warn "pnputil 返回 $pnputilRc，继续等待设备节点" }
+
+                for ($i = 0; $i -lt 60; $i++) {
+                    Start-Sleep -Seconds 1
+                    $audioDev = Get-PnpDevice -ErrorAction SilentlyContinue |
+                                Where-Object { $_.InstanceId -like "$AudioHwid*" } |
+                                Select-Object -First 1
+                    if ($audioDev -and $audioDev.Status -eq 'OK') { break }
+                }
+
+                if ($audioDev -and $audioDev.Status -eq 'OK') {
+                    $audioInstalledNow = $true
+                    Ok "Steam Streaming Speakers 安装完成（$($audioDev.Status)）"
+                } else {
+                    Fail 'pnputil 执行后 60 秒内设备节点未出现'
+                    Info "手动兜底：解压 $audioZip，右键 SteamStreamingSpeakers.inf → 安装，再重跑本脚本"
+                }
+            }
+        } finally {
+            Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+# ---------- 5d. 音频切换工具 ----------
+# global_prep_cmd 里的命令越短越不容易被 JSON 转义坑住，所以把切换脚本
+# 落到 ProgramData，生成两个一行的 bat，conf 里只引用路径。
+# 放 ProgramData 而不是 payload 目录：用户可能删掉解压出来的安装包目录，
+# 那样串流时 prep 命令会找不到文件，表现为"串流正常但音频不跟着切"。
+Step "部署音频切换工具"
+
+$audioBin = Join-Path $env:ProgramData 'sunshine-lan-streaming\bin'
+New-Item -ItemType Directory -Path $audioBin -Force | Out-Null
+$audioSwitcher = Join-Path $audioBin 'Switch-AudioDevice.ps1'
+
+$srcSwitcher = Join-Path $PSScriptRoot 'Switch-AudioDevice.ps1'
+if (Test-Path -LiteralPath $srcSwitcher) {
+    Copy-Item -LiteralPath $srcSwitcher -Destination $audioSwitcher -Force
+    Ok "Switch-AudioDevice.ps1 → $audioBin"
+} else {
+    Warn '包内缺少 Switch-AudioDevice.ps1，音频自动切换不可用（其余功能不受影响）'
+}
+
+if (Test-Path -LiteralPath $audioSwitcher) {
+    $batSpec = [ordered]@{
+        'to_steam.bat'   = '-Action Set -Name "Steam Streaming Speakers"'
+        'to_speaker.bat' = '-Action Restore'
+    }
+    foreach ($batName in $batSpec.Keys) {
+        $line = 'powershell -NoProfile -ExecutionPolicy Bypass -File "{0}" {1} >nul 2>&1' -f $audioSwitcher, $batSpec[$batName]
+        # 内容全是 ASCII，但仍用无 BOM UTF8：cmd 对 BOM 敏感，带 BOM 时
+        # 第一行的 @echo off 会变成「?@echo off」，窗口里闪一行乱码。
+        $body = @('@echo off', $line, 'exit /b 0') -join "`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $audioBin $batName), $body + "`r`n", (New-Object System.Text.UTF8Encoding($false)))
+    }
+    Ok 'to_steam.bat / to_speaker.bat 已生成'
+
+    # 记下当前物理扬声器名，供 to_speaker.bat 切回。
+    # 必须调 ProgramData 里那份副本——脚本用 $PSScriptRoot 定位记录文件，
+    # 调 payload 里那份会把记录写到安装包目录，串流结束时读不到。
+    & $audioSwitcher -Action Record 2>&1 | ForEach-Object { Info ($_.ToString().Trim()) }
+}
+
 # ---------- 6. 生成凭据 ----------
 Step "设置 Web UI 凭据"
 
@@ -482,6 +600,9 @@ $jsonResult = [ordered]@{
     firewall_rules      = $(if ($fw) { @($fw).Count } else { 0 })
     vigem_service       = $(if ($vigemSvc) { "$($vigemSvc.Status)" } else { $null })
     vigem_installed_now = $vigemInstalledNow
+    audio_device        = $(if ($audioDev) { "$($audioDev.Status)" } else { 'Missing' })
+    audio_installed_now = $audioInstalledNow
+    audio_bin           = $audioBin
     config_written      = @($baseline.Keys)
     warnings            = @($script:Warnings)
     failures            = @($script:Failures)

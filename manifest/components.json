@@ -2,7 +2,7 @@
   "schema_version": 1,
   "package": {
     "name": "sunshine-lan-streaming",
-    "version": "0.8.2",
+    "version": "0.9.0",
     "target": "windows-amd64",
     "min_os": "10.0.19041",
     "scope": "单台 Windows 宿主、仅局域网、Moonlight 客户端"
@@ -52,6 +52,22 @@
       "hash_source": "winget 清单元数据（winget show --id VirtualDrivers.Virtual-Display-Driver），非 Release 页手抄",
       "install": "随包分发；解包后用包内 devcon 执行 `devcon install <inf> Root\\MttVDD`。不能用 pnputil /add-driver——它只把驱动包放进驱动库，不创建 ROOT 枚举的设备节点，设备管理器里不会出现虚拟屏。安装时零网络",
       "why": "独立的 IddCx 虚拟显示器驱动，不受向日葵/RayLink 服务启停影响；配合 dd_configuration_option=ensure_only_display 实现连上即切虚拟屏、物理屏息屏"
+    },
+    "audio-vac": {
+      "role": "host-virtual-audio",
+      "version": "17.56.13.764",
+      "channel": "vendor-embedded",
+      "asset": "SteamStreamingSpeakers-17.56.13.764.zip",
+      "url": "",
+      "sha256": "d3cafabe6b37e18c90d482456286611209e211a93b1d74c8d682ceb4d42126bd",
+      "size_bytes": 1739090,
+      "license": "Valve-Proprietary",
+      "license_url": "",
+      "source_url": "https://github.com/wyrmdancer/SteamLinkAudioDrivers",
+      "verified_at": "2026-12-01",
+      "url_omitted_reason": "Valve 无官方独立下载页；社区镜像是 archive 包，每次重新打包哈希都会变，无法锁定。故资产直接入库随 git 分发，构建期不联网（.gitignore 有对该文件的白名单例外）。",
+      "install": "解压后 `pnputil /add-driver <dir>\\SteamStreamingSpeakers.inf /install`。该 inf 带 [DeviceInstall32] AddDevice=ROOT\\SteamStreamingSpeakers\\0000，能直接建出 ROOT 枚举设备节点——这与 VDD 不同，VDD 没有 DeviceInstall32，必须 devcon 指定 Root\\MttVDD。",
+      "why": "Sunshine 2026.516 会读取 virtual_sink 键但不接管系统默认输出（Win11 26100 实测），结果本机扬声器与串流同时出声。必须有一块虚拟声卡承载音频，并用 global_prep_cmd 在串流前后切默认设备。见 docs/音频双份输出.md"
     }
   },
   "device_profiles": {

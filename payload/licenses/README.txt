@@ -7,6 +7,8 @@
     source: https://github.com/moonlight-stream/moonlight-qt/tree/v6.2.0
 - vdd 25.7.23  →  MIT.txt
     source: https://github.com/VirtualDrivers/Virtual-Display-Driver/tree/25.7.23
+- audio-vac 17.56.13.764  →  Valve-Proprietary.txt
+    source: https://github.com/wyrmdancer/SteamLinkAudioDrivers
 
-生成时间: 2026-11-24 23:11:57
+生成时间: 2026-12-01 00:18:04
 由 tools/build/Fetch-Vendor.ps1 生成，请勿手工编辑。

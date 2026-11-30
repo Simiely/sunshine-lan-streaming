@@ -1,6 +1,6 @@
 # AGENTS.md · sunshine-lan-streaming 项目规则
 
-> 📌 **文档基线**：2026-11-26（`e770d22`）—— v0.8.2 快捷方式改走 wscript 隐藏启动，双击只弹浏览器；zip 125.62 MB（knowledge profile）
+> 📌 **文档基线**：2026-12-01（`待回填`）—— v0.9.0 补齐音频出口：虚拟声卡随包分发 + `global_prep_cmd` 切默认设备；基线 36 项 → 40 项
 > **更新文档后请更新此行**（日期 + 新 commit hash），并在 CHANGELOG 追加版本
 
 本仓库是 sunshine-lan-streaming 的知识库。回答相关问题前先读这份，再读 [docs/index.md](docs/index.md)。
@@ -35,8 +35,8 @@ python -m pip install -r requirements.txt   # 文档检查依赖
 
 ## 当前规模
 
-- 页面：30（critical=16）
-- 按 type：explanation=11, how-to=5, reference=14
+- 页面：31（critical=17）
+- 按 type：explanation=12, how-to=5, reference=14
 - 词表版本：2.9.1
 
 ## 边界

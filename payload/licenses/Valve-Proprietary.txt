@@ -1,0 +1,50 @@
+Valve Corporation - Steam Streaming Speakers / Steam Streaming Microphone
+================================================================================
+
+本包内 vendor\SteamStreamingSpeakers-17.56.13.764.zip 内含以下文件，
+版权归 Valve Corporation 所有：
+
+    SteamStreamingSpeakers.inf        SteamStreamingSpeakers.sys
+    steamstreamingspeakers.cat
+    SteamStreamingMicrophone.inf      SteamStreamingMicrophone.sys
+    steamstreamingmicrophone.cat
+    WdfCoinstaller01009.dll           (Microsoft Windows Driver Framework)
+
+驱动版本：17.56.13.764（DriverVer 07/20/2017）
+
+--------------------------------------------------------------------------------
+许可状态（重要）
+--------------------------------------------------------------------------------
+
+Valve 未就这些驱动发布任何独立的再分发许可，也没有提供官方独立下载页。
+它们平时由 Steam 客户端在首次串流时安装，落盘位置为：
+
+    C:\Windows\System32\DriverStore\FileRepository\steamstreamingspeakers.inf_amd64_*
+
+本包内的副本取自公开的社区镜像仓库：
+
+    https://github.com/wyrmdancer/SteamLinkAudioDrivers
+    （历史别名 FCGWolfe/SteamLinkAudioDrivers、AshVance/SteamLinkAudioDrivers）
+
+该镜像自身声明「Valve 若要求会立即撤下」。因此本包对该驱动的再分发
+**不构成任何形式的授权声明**，仅用于让单机局域网串流这一私有场景
+开箱可用，不得转售、不得单独分发此驱动包。
+
+--------------------------------------------------------------------------------
+如果你是可以主张权利的一方
+--------------------------------------------------------------------------------
+
+请通过仓库 issue 联系，本仓库会立即移除 vendor 下的该 zip 并从 manifest
+删除 audio-vac 组件。移除后安装脚本仍可工作：它会检测系统里已有的
+Steam Streaming Speakers 设备，缺失时只跳过音频步骤并给出提示，
+不影响串流本体（画面、输入、配对均不依赖它）。
+
+--------------------------------------------------------------------------------
+替代方案（完全合规）
+--------------------------------------------------------------------------------
+
+VB-Audio VB-CABLE（CeCILL-B，允许再分发）可实现同样的「本机静音 + 声音
+只走串流」效果。本仓库选 Valve 驱动的原因是它零账号、零交互、
+与本项目锁定的 Sunshine 2026.516 组合已有真机报告；
+若合规要求更严格，把 manifest 的 audio-vac 换成 VB-CABLE 即可，
+Install.ps1 的安装与切换逻辑不需要改动（设备名不同）。

@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## v0.9.0 — 2026-12-01
+
+### 新增
+
+- **音频出口成为部署结果的一部分**：新增 `audio-vac` 组件（Valve Steam Streaming Speakers，17.56.13.764），`Install.ps1` 的 5c 步按需静默安装。缺它时串流会出现「客户端有声、宿主扬声器同时外放」。
+- 新增 `scripts\Switch-AudioDevice.ps1`：走 CoreAudio `IPolicyConfig` 切默认播放设备，零第三方依赖（nirsoft / PSGallery 在本机网络下都取不到）。四个动作 `List` / `Set` / `Record` / `Restore`，一次切 Console / Multimedia / Communications 三个 role。
+- `Install.ps1` 的 5d 步把切换脚本复制到 `%ProgramData%\sunshine-lan-streaming\bin`，并生成 `to_steam.bat` / `to_speaker.bat`，供 `global_prep_cmd` 调用。
+- `_Baseline.ps1::Get-BaselineProfile` 的两套 profile 都注入 `virtual_sink` 与 `global_prep_cmd`，`Install.ps1` 与 `Restore-Baseline.ps1` 两条路径保持一致。
+- 配置清单新增 **K · 音频（4 项）**，36 项 → 40 项；`Get-Baseline.ps1` 同步加 `K-01`~`K-04` 采集。
+- 新增文档页 [音频双份输出](docs/音频双份输出.md)，记录 `virtual_sink` 静默失效的判据与兜底顺序。
+- 新增 `手动工具\恢复音频输出.cmd`：一条命令把默认输出切回物理扬声器，用于 prep 的 undo 没触发时兜底。
+
+### 变更
+
+- `manifest/components.json` 的 `audio-vac` 组件 `url` 留空并写明理由：Valve 无官方下载页，社区镜像是会变的 archive 包、哈希不可复现，故资产直接入库随 git 分发。`.gitignore` 对该文件加了白名单例外——这是仓库首次把第三方二进制纳入版本库，仅在无官方来源且必须离线可装时才这样做。
+- `payload/licenses/` 新增 `Valve-Proprietary.txt`：说明驱动版权、来源、再分发态度与移除承诺，并给出 VB-CABLE 作为完全合规的替代方案。
+- `tools/build/Fetch-Vendor.ps1` 支持 `url` 为空的组件：只校验在位于哈希，不联网。
+- `Build-Package.ps1` 的解压自检清单补入 `scripts\Switch-AudioDevice.ps1` 与 `手动工具\恢复音频输出.cmd`；使用说明加音频段。
+- 包版本 `0.8.2` → `0.9.0`。
+
+### 已知限制
+
+- `global_prep_cmd` 由 Sunshine 服务（`LocalSystem`）拉起，是否会落到交互会话、能否改到当前用户的音频策略，**尚未在完整串流会话里确认**。`K-04` 因此标 `❓`，不作为 `✅` 发布。若真机上 prep 不生效，退路写在文档页的「边界」里。
+
 ## v0.8.2 — 2026-11-26
 
 ### 变更

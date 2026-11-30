@@ -26,3 +26,8 @@ coverage/
 payload/vendor/*.zip
 payload/vendor/*.msi
 payload/vendor/*.exe
+
+# 例外：音频虚拟声卡驱动（Valve Steam Streaming Speakers）没有官方下载源，
+# 社区镜像又是会变的 archive 包、哈希不可复现，只能随 git 分发。
+# 见 docs/音频双份输出.md 与 manifest/components.json 的 audio-vac。
+!payload/vendor/SteamStreamingSpeakers-*.zip
