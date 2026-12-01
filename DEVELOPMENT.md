@@ -29,7 +29,7 @@ sunshine-lan-streaming/
 ├── docs/
 │   ├── index.md         人工导航（新增页必须挂这里，否则 ORPHAN）
 │   ├── _template.md     新页模板
-│   ├── 配置清单.md      状态层：36 项基线，只写取法与判据
+│   ├── 配置清单.md      状态层：40 项基线，只写取法与判据
 │   ├── reports/         证据层：一次性实测快照（archived）
 │   └── _generated/      生成物：索引 / 反向链接 / 踩坑清单
 ├── schema/              机器层：taxonomy、frontmatter 契约、kit 锁
