@@ -1,6 +1,6 @@
 # AGENTS.md · sunshine-lan-streaming 项目规则
 
-> 📌 **文档基线**：2026-12-01（`95b9fd0`）—— v0.9.0 补齐音频出口：虚拟声卡随包分发 + `global_prep_cmd` 切默认设备；基线 36 项 → 40 项
+> 📌 **文档基线**：2026-12-01（`c466d43`）—— v0.9.0 音频出口 + 任务系统（L3）；页面 34、配置基线 40 项
 > **更新文档后请更新此行**（日期 + 新 commit hash），并在 CHANGELOG 追加版本
 
 本仓库是 sunshine-lan-streaming 的知识库。回答相关问题前先读这份，再读 [docs/index.md](docs/index.md)。
