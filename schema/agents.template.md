@@ -1,6 +1,6 @@
 # AGENTS.md · sunshine-lan-streaming 项目规则
 
-> 📌 **文档基线**：2026-11-26（`e770d22`）—— v0.8.2 快捷方式改走 wscript 隐藏启动，双击只弹浏览器；zip 125.62 MB（knowledge profile）
+> 📌 **文档基线**：2026-12-01（`95b9fd0`）—— v0.9.0 补齐音频出口：虚拟声卡随包分发 + `global_prep_cmd` 切默认设备；基线 36 项 → 40 项
 > **更新文档后请更新此行**（日期 + 新 commit hash），并在 CHANGELOG 追加版本
 
 本仓库是 sunshine-lan-streaming 的知识库。回答相关问题前先读这份，再读 [docs/index.md](docs/index.md)。
@@ -23,6 +23,12 @@
 - 每条结论后面跟**怎么验证**；不能验证的写清限制
 - 报错原文、命令、参数一律放进行内代码，方便检索
 - 引用外部资料必须给链接，并注明是哪个版本
+
+## 文件编码（踩过坑，别改）
+
+- **`.cmd` / `.bat` 一律纯 ASCII + CRLF**。cmd 在 GBK 代码页下按字节读脚本，UTF-8 中文会变成乱码，而只有 `LF` 换行时 `@echo off` 之后的行会被错误拼接——表现是"命令跑到一半断在半句"。需要中文提示就把提示写进相邻的 `.ps1` 或 `使用说明.txt`，别写进 bat。
+- **`.ps1` 一律 UTF-8 带 BOM + CRLF**。PS 5.1 对无 BOM 的 UTF-8 按 ANSI 解析，脚本里的中文注释和中文字符串会乱码；`Install.ps1` 生成 bat 时也照此用无 BOM 纯 ASCII 写入。
+- `.md` 用 UTF-8 无 BOM 即可。
 
 ## 常用命令
 

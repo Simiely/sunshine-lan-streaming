@@ -35,13 +35,14 @@ related: []
 | [文档索引](../index.md) | index | active | @simiely | normal | `README.md` |
 | [本机跑通不等于换机可复现：两台实测设备的差异](../设备矩阵.md) | note | active | @simiely | normal | `docs/设备硬件标准.md` |
 | [多设备部署前先固定设备 ID 与硬件画像](../设备硬件标准.md) | standard | active | @simiely | critical | `payload/scripts/Get-Baseline.ps1` |
-| [36 项对得上，才叫装好了](../配置清单.md) | standard | active | @simiely | critical | `docs/部署清单.md` |
+| [40 项对得上，才叫装好了](../配置清单.md) | standard | active | @simiely | critical | `docs/部署清单.md` |
 | [官方只有一个版本适合长期停留：2026.516](../版本矩阵.md) | note | active | @simiely | critical | `https://github.com/LizardByte/Sunshine/releases` |
 
 ### explanation
 
 | 页面 | kind | status | owner | tier | source |
 |---|---|---|---|---|---|
+| [virtual_sink 不会让本机静音，静音得靠 prep 命令去切默认设备](../音频双份输出.md) | note | draft | @simiely | critical | `docs/配置清单.md` |
 | [局域网串流优先留在官方分支，只有需要虚拟显示器才换分支](../分支选型.md) | decision | active | @simiely | critical | `https://github.com/LizardByte/Sunshine/releases` |
 | [卡片选分辨率靠 dd_resolution_option=auto，静态表是它的候选集](../Moonlight卡片分辨率.md) | note | active | @simiely | critical | `https://github.com/LizardByte/Sunshine/tree/v2026.516.143833/src/display_device.cpp` |
 | [按需虚拟屏用 Sunshine 原生 ensure_only_display，prep 方案已实测否决](../按需虚拟屏选型.md) | decision | active | @simiely | critical | `https://github.com/Zayrick/sunshine-vdisplay/` |
@@ -57,6 +58,7 @@ related: []
 | [780M 单屏机装上了虚拟屏：需要手动 extend 一次](../reports/2026-11-24-redmibookpro15x-虚拟屏安装.md) | active | @simiely | normal | `docs/配置清单.md` |
 | [4070S 从零部署闭环：装完即可串流，断开回到隐藏态](../reports/2026-11-25-4070s-部署验证.md) | active | @simiely | normal | `docs/部署清单.md` |
 | [真机通了，但不是走局域网通的](../reports/2026-11-24-安卓真机验证.md) | active | @simiely | normal | `docs/配置清单.md` |
+| [串流时本机自动静音跑通了：prep 命令确实落在交互会话，但 pnputil 安装路径还没验](../reports/2026-12-01-redmibookpro15x-音频.md) | active | @simiely | normal | `docs/音频双份输出.md` |
 | [本机基线：4 项合格、7 项不合格、25 项待测](../reports/2026-11-24-本机基线.md) | archived | @simiely | normal | `docs/配置清单.md` |
 | [干净机器上三步全绿：ViGEmBus 自动安装闭环，无需重启即可全新部署](../reports/2026-11-26-redmibookpro15x-全新安装验证.md) | active | @simiely | normal | `docs/部署清单.md` |
 | [L1 通过：三项配置生效，一条判据被证伪](../reports/2026-11-24-安装验证.md) | archived | @simiely | normal | `docs/配置清单.md` |
@@ -86,10 +88,12 @@ related: []
 | `hardware.vdd-install-redmibookpro15x-20261124` | [780M 单屏机装上了虚拟屏：需要手动 extend 一次](../reports/2026-11-24-redmibookpro15x-虚拟屏安装.md) | reference | report | active |
 | `streaming.4070s-deploy-20261125` | [4070S 从零部署闭环：装完即可串流，断开回到隐藏态](../reports/2026-11-25-4070s-部署验证.md) | reference | report | active |
 | `streaming.android-verify-20261124` | [真机通了，但不是走局域网通的](../reports/2026-11-24-安卓真机验证.md) | reference | report | active |
+| `streaming.audio-dual-fix-redmibookpro15x-20261201` | [串流时本机自动静音跑通了：prep 命令确实落在交互会话，但 pnputil 安装路径还没验](../reports/2026-12-01-redmibookpro15x-音频.md) | reference | report | active |
+| `streaming.audio-dual-output` | [virtual_sink 不会让本机静音，静音得靠 prep 命令去切默认设备](../音频双份输出.md) | explanation | note | draft |
 | `streaming.baseline-20261124` | [本机基线：4 项合格、7 项不合格、25 项待测](../reports/2026-11-24-本机基线.md) | reference | report | archived |
 | `streaming.branch-selection` | [局域网串流优先留在官方分支，只有需要虚拟显示器才换分支](../分支选型.md) | explanation | decision | active |
 | `streaming.config-clobber` | [用 API 改一个键，会把其余键一起清空](../配置写入覆盖.md) | explanation | pitfall | active |
-| `streaming.config-inventory` | [36 项对得上，才叫装好了](../配置清单.md) | reference | standard | active |
+| `streaming.config-inventory` | [40 项对得上，才叫装好了](../配置清单.md) | reference | standard | active |
 | `streaming.deploy-checklist` | [局域网串流上线前要过的六道检查](../部署清单.md) | how-to | standard | active |
 | `streaming.display-topology-freeze` | [用 ensure_only_display 会让断开串流时卡死两分钟](../显示拓扑卡死.md) | explanation | pitfall | active |
 | `streaming.fresh-install-redmibookpro15x-20261126` | [干净机器上三步全绿：ViGEmBus 自动安装闭环，无需重启即可全新部署](../reports/2026-11-26-redmibookpro15x-全新安装验证.md) | reference | report | active |

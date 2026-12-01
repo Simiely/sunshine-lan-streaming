@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 文档更新 — 2026-12-01（v0.9.0 包内容未变）
+
+### 变更
+
+- **repo-kit 2.9.1 → 2.10.0，规范 2.1.5 → 3.0.0**：走安装器更新 `tools/repo-kit/check_repo.py`、`tools/repo-kit/generate.py`、`schema/frontmatter.schema.json` 与 `schema/kit.lock.json`（profile 仍为 `knowledge`）。
+- **`schema/agents.template.md` 补回两处**：文档基线行回到 `95b9fd0`（v0.9.0）；恢复「文件编码」节。此前这两处只存在于生成的 `AGENTS.md`，重生成会静默丢失。
+- 生成物重建：`llms.txt` 与 `docs/_generated/` 补齐 v0.9.0 新增的两页（音频双份输出、2026-12-01 音频报告）与 40 项基线；坑表按 spec 3.0 改为 `scope` / 曝光 / 采纳 / 事故 四列。
+
+### 说明
+
+- 本轮只动机器层与索引，未改脚本、随包资产与包版本，zip 仍为 v0.9.0。
+- 验收：`REPO CHECK` PASS（32 页，ERROR=0 / WARN=0）、`GENERATE CHECK` PASS、`KIT LOCK` PASS（2.10.0 / spec=3.0.0 / profile=knowledge）。
+
 ## v0.9.0 — 2026-12-01
 
 ### 新增
