@@ -8,6 +8,7 @@
 - **`schema/agents.template.md` 补回两处**：文档基线行回到 `95b9fd0`（v0.9.0）；恢复「文件编码」节。此前这两处只存在于生成的 `AGENTS.md`，重生成会静默丢失。
 - 生成物重建：`llms.txt` 与 `docs/_generated/` 补齐 v0.9.0 新增的两页（音频双份输出、2026-12-01 音频报告）与 40 项基线；坑表按 spec 3.0 改为 `scope` / 曝光 / 采纳 / 事故 四列。
 - 文档数字对齐：`README.md`、`DEVELOPMENT.md`、`docs/设备硬件标准.md` 里残留的「36 项 / 10 组」改为「11 组 40 项」，与配置清单一致。
+- **接入任务系统（L3）**：新增 `tasks/`（`_template.md` + `config.json`）与 `tools/task.py`，`release_checks` = `check_repo` + `generate --check`；新增 [系统使用总览](docs/系统使用总览.md) 与 [新对话开场提示词](docs/新对话开场提示词.md) 两页，`docs/index.md` 与 README 加入口；`.gitignore` 排除 `tasks/.locks/`。
 
 ### 说明
 

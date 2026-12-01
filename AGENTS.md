@@ -41,8 +41,8 @@ python -m pip install -r requirements.txt   # 文档检查依赖
 
 ## 当前规模
 
-- 页面：32（critical=17）
-- 按 type：explanation=12, how-to=5, reference=15
+- 页面：34（critical=17）
+- 按 type：explanation=12, how-to=7, reference=15
 - 词表版本：2.9.1
 
 ## 边界

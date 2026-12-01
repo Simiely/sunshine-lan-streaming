@@ -15,6 +15,7 @@ Sunshine + Moonlight 局域网串流的选型、部署与排障笔记，以及�
 ## 文档
 
 - [docs/index.md](docs/index.md) — 全部页面的导航入口
+- [docs/系统使用总览.md](docs/系统使用总览.md) — 开工 / 改动 / 收尾的命令与当前不做的事
 - [docs/配置清单.md](docs/配置清单.md) — 11 组 40 项配置基线，装完照着对
 - [docs/reports/](docs/reports/) — 每次实测的归档记录
 - [AGENTS.md](AGENTS.md) — AI / 维护者入口：约定、命令、当前规模（生成物）

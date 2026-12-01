@@ -31,3 +31,6 @@ payload/vendor/*.exe
 # 社区镜像又是会变的 archive 包、哈希不可复现，只能随 git 分发。
 # 见 docs/音频双份输出.md 与 manifest/components.json 的 audio-vac。
 !payload/vendor/SteamStreamingSpeakers-*.zip
+
+# task locks (machine-local, never sync)
+tasks/.locks/

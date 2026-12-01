@@ -19,6 +19,8 @@ related: []
 
 | 目标 id / 技能 | 来源 id | 关系 | 来源页面 |
 |---|---|---|---|
+| `docs.index` | [系统使用总览](../系统使用总览.md) | see-also | `docs/系统使用总览.md` |
+| `docs.system-guide` | [新对话开场提示词](../新对话开场提示词.md) | see-also | `docs/新对话开场提示词.md` |
 | `hardware.baseline-redmibookpro15x-20261124` | [780M 核显机装上了 Sunshine：15 项合格，但还没接客户端](../reports/2026-11-24-redmibookpro15x-安装验证.md) | spawned-from（反向：spawned） | `docs/reports/2026-11-24-redmibookpro15x-安装验证.md` |
 | `hardware.device-matrix` | [780M 核显单屏机：Sunshine 未装，八项偏离全来自既有环境](../reports/2026-11-24-redmibookpro15x-本机基线.md) | see-also | `docs/reports/2026-11-24-redmibookpro15x-本机基线.md` |
 | `hardware.device-matrix` | [按需虚拟屏用 Sunshine 原生 ensure_only_display，prep 方案已实测否决](../按需虚拟屏选型.md) | see-also | `docs/按需虚拟屏选型.md` |

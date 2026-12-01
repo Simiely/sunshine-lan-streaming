@@ -22,6 +22,8 @@ related: []
 
 | 页面 | kind | status | owner | tier | source |
 |---|---|---|---|---|---|
+| [系统使用总览](../系统使用总览.md) | standard | active | @simiely | normal | `tasks/_template.md` |
+| [新对话开场提示词](../新对话开场提示词.md) | standard | active | @simiely | normal | `tasks/_template.md` |
 | [局域网串流上线前要过的六道检查](../部署清单.md) | standard | active | @simiely | critical | `AGENTS.md` |
 | [用 6 张分辨率卡片代替在客户端反复改设置](../安装Moonlight卡片.md) | standard | active | @simiely | normal | `payload/scripts/Install-Cards.ps1` |
 | [按需免登录面板：本地回环代理自动注入 Web UI 凭据](../免登录面板.md) | standard | active | @simiely | normal | `payload/scripts/Open-WebUI.ps1` |
@@ -80,6 +82,8 @@ related: []
 | id | 标题 | type | kind | status |
 |---|---|---|---|---|
 | `docs.index` | [文档索引](../index.md) | reference | index | active |
+| `docs.system-guide` | [系统使用总览](../系统使用总览.md) | how-to | standard | active |
+| `docs.task-kickoff-prompt` | [新对话开场提示词](../新对话开场提示词.md) | how-to | standard | active |
 | `hardware.baseline-redmibookpro15x-20261124` | [780M 核显单屏机：Sunshine 未装，八项偏离全来自既有环境](../reports/2026-11-24-redmibookpro15x-本机基线.md) | reference | report | active |
 | `hardware.device-matrix` | [本机跑通不等于换机可复现：两台实测设备的差异](../设备矩阵.md) | reference | note | active |
 | `hardware.device-standard` | [多设备部署前先固定设备 ID 与硬件画像](../设备硬件标准.md) | reference | standard | active |

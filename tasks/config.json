@@ -1,0 +1,8 @@
+{
+  "release_checks": [
+    "python tools/repo-kit/check_repo.py --root .",
+    "python tools/repo-kit/generate.py --root . --check"
+  ],
+  "check_timeout": 120,
+  "stale_lock_hours": 24
+}
